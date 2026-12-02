@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<!-- 私人页面：不让搜索引擎收录 -->
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>生日快乐</title>
+<style>
+  /* ============================================================
+     调色板：想换风格只改这里
+     ============================================================ */
+  :root{
+    --night-1:#160f1e;
+    --night-2:#2a1630;
+    --night-3:#3a1c34;
+    --gold:#f3c98b;
+    --gold-soft:#f8dfb4;
+    --cream:#fff8ec;
+    --rose:#e98a9e;
+    --ink:#2b1f26;
+    --card:#fffaf2;
+    --shadow:0 24px 60px -20px rgba(0,0,0,.65);
+    --serif:"Songti SC","Noto Serif CJK SC",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  /* 有些元素自带 display:flex，会压过 [hidden] 的默认样式，这里统一兜住 */
+  [hidden]{display:none !important;}
+  html{
+    -webkit-text-size-adjust:100%;
+    scroll-behavior:smooth;
+  }
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--cream);
+    background:var(--night-1);
+    min-height:100vh;
+    min-height:100svh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:none;
+  }
+  /* 背景：一层固定的渐变 + 极淡星点，纯 CSS，不用图片。
+     用 fixed 伪元素而不是 background-attachment:fixed，iOS 上更稳 */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background-repeat:no-repeat;
+    background-size:100% 100%;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 18%, rgba(255,248,236,.55), transparent 60%),
+      radial-gradient(1.4px 1.4px at 78% 12%, rgba(243,201,139,.6), transparent 60%),
+      radial-gradient(1.2px 1.2px at 34% 62%, rgba(255,248,236,.35), transparent 60%),
+      radial-gradient(1.5px 1.5px at 88% 72%, rgba(243,201,139,.45), transparent 60%),
+      radial-gradient(1.2px 1.2px at 62% 88%, rgba(255,248,236,.3), transparent 60%),
+      radial-gradient(1.3px 1.3px at 22% 92%, rgba(243,201,139,.35), transparent 60%),
+      radial-gradient(120% 80% at 50% -10%, #4a2140 0%, transparent 55%),
+      radial-gradient(90% 60% at 90% 100%, #4a2236 0%, transparent 60%),
+      linear-gradient(180deg,var(--night-1) 0%,var(--night-2) 48%,var(--night-3) 100%);
+  }
+  #confetti{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:60;
+  }
+
+  /* 单列、手机优先；桌面上居中成一条 */
+  .wrap{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:460px;
+    margin:0 auto;
+    padding:
+      calc(env(safe-area-inset-top) + 28px)
+      22px
+      calc(env(safe-area-inset-bottom) + 56px);
+  }
+
+  /* ---------- 通用 ---------- */
+  .eyebrow{
+    margin:0;
+    font-size:11px;
+    letter-spacing:.42em;
+    text-transform:uppercase;
+    color:rgba(243,201,139,.85);
+  }
+  .kicker{
+    margin:0 0 18px;
+    font-size:13px;
+    letter-spacing:.08em;
+    color:rgba(255,248,236,.62);
+    text-align:center;
+  }
+  .reveal{
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in{opacity:1;transform:none;}
+
+  /* ---------- 首屏 ---------- */
+  .hero{
+    position:relative;
+    min-height:calc(100vh - 84px);
+    min-height:calc(100svh - 84px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:10px 0 60px;
+  }
+  .hero h1{
+    margin:18px 0 6px;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(44px,16vw,72px);
+    line-height:1.12;
+    letter-spacing:.02em;
+    background:linear-gradient(150deg,#fff8ec 0%,var(--gold) 52%,#e9a86f 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 8px 26px rgba(243,201,139,.28));
+  }
+  .hero .date{
+    margin:0;
+    font-size:12px;
+    letter-spacing:.3em;
+    color:rgba(255,248,236,.5);
+    font-variant-numeric:tabular-nums;
+  }
+  .rule{
+    width:56px;height:1px;
+    margin:26px auto;
+    background:linear-gradient(90deg,transparent,rgba(243,201,139,.75),transparent);
+  }
+  .countdown{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    font-variant-numeric:tabular-nums;
+  }
+  .countdown .unit{min-width:52px;}
+  .countdown .n{
+    display:block;
+    font-family:var(--serif);
+    font-size:26px;
+    color:var(--gold-soft);
+    line-height:1;
+  }
+  .countdown .l{
+    display:block;
+    margin-top:7px;
+    font-size:10px;
+    letter-spacing:.22em;
+    color:rgba(255,248,236,.42);
+  }
+  .today-note{
+    font-family:var(--serif);
+    font-size:19px;
+    color:var(--gold-soft);
+    letter-spacing:.06em;
+  }
+  .scroll-hint{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    margin:0;
+    font-size:12px;
+    letter-spacing:.2em;
+    color:rgba(255,248,236,.42);
+    animation:bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0);opacity:.5}
+    50%{transform:translateY(7px);opacity:.95}
+  }
+
+  /* ---------- 蛋糕 ---------- */
+  .stage{
+    padding:56px 0 10px;
+    text-align:center;
+  }
+  .cake-zone{
+    position:relative;
+    width:100%;
+    max-width:320px;
+    margin:0 auto;
+    padding-top:66px;
+    /* 长按时不要选中/弹菜单 */
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    cursor:pointer;
+  }
+  .cake{
+    position:relative;
+    width:272px;
+    max-width:100%;
+    margin:0 auto;
+    filter:drop-shadow(0 28px 42px rgba(0,0,0,.55));
+  }
+  /* 两层蛋糕：上窄下宽，蜡烛插在顶层 */
+  .tier{position:relative;}
+  .tier-top{width:60%;margin:0 auto;z-index:2;}
+  .tier-bottom{width:100%;margin-top:-8px;}
+  /* 蜡烛 */
+  .candles{
+    position:absolute;
+    left:0;right:0;
+    bottom:100%;
+    height:54px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:11px;
+    margin-bottom:-2px;
+    z-index:3;
+  }
+  .candle{
+    position:relative;
+    width:8px;
+    height:40px;
+    border-radius:4px;
+    background:repeating-linear-gradient(
+      180deg,
+      #fff6e6 0 5px,
+      #f0b6c4 5px 10px
+    );
+    box-shadow:inset -2px 0 3px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.18);
+  }
+  .candle .flame{
+    position:absolute;
+    left:50%;
+    bottom:100%;
+    width:11px;
+    height:19px;
+    margin:0 0 -2px -5.5px;
+    border-radius:50% 50% 46% 46% / 62% 62% 38% 38%;
+    background:radial-gradient(circle at 50% 72%,#fff9d6 0 26%,#ffcf6a 42%,#ff8b3d 74%,rgba(255,110,40,.15) 100%);
+    transform-origin:50% 100%;
+    animation:flicker 1.5s ease-in-out infinite;
+    transition:opacity .45s ease,transform .45s ease;
+  }
+  .candle .flame::after{
+    /* 光晕 */
+    content:"";
+    position:absolute;
+    left:50%;top:50%;
+    width:38px;height:38px;
+    margin:-19px 0 0 -19px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(255,196,110,.26),rgba(255,150,60,0) 70%);
+    pointer-events:none;
+  }
+  .candle:nth-child(2n) .flame{animation-delay:-.4s;}
+  .candle:nth-child(3n) .flame{animation-delay:-.8s;}
+  @keyframes flicker{
+    0%,100%{transform:scale(1) rotate(-2deg);opacity:1}
+    35%{transform:scale(1.08,1.14) rotate(2deg) translateY(-1px);opacity:.92}
+    60%{transform:scale(.94,1.02) rotate(-1deg);opacity:1}
+    80%{transform:scale(1.05,.96) rotate(1.5deg);opacity:.95}
+  }
+  .candle.out .flame{
+    opacity:0;
+    transform:scale(.35) translateY(-16px);
+    animation:none;
+  }
+  .candle.out::after{
+    /* 一缕烟 */
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:calc(100% + 2px);
+    width:3px;height:22px;
+    margin-left:-1.5px;
+    border-radius:3px;
+    background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0));
+    filter:blur(1.2px);
+    animation:smoke 1.9s ease-out forwards;
+  }
+  @keyframes smoke{
+    0%{opacity:.75;transform:translateY(0) scaleX(1)}
+    100%{opacity:0;transform:translateY(-30px) scaleX(2.6)}
+  }
+
+  /* 蛋糕体 */
+  .tier .body{
+    position:relative;
+    overflow:hidden;
+    border-radius:10px 10px 7px 7px;
+    box-shadow:inset 0 -16px 26px rgba(120,64,40,.3),inset 0 8px 14px rgba(255,255,255,.26);
+  }
+  .tier .body::before{
+    /* 竖向纹理 */
+    content:"";
+    position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2px,transparent 2px 30px);
+    opacity:.5;
+  }
+  .tier .body::after{
+    /* 中间那道夹层奶油 */
+    content:"";
+    position:absolute;
+    left:0;right:0;
+    top:46%;
+    height:6px;
+    background:rgba(255,251,244,.82);
+  }
+  .tier-top .body{
+    height:52px;
+    background:linear-gradient(180deg,#f9d6db,#edaebb 60%,#d98fa1);
+  }
+  .tier-bottom .body{
+    height:74px;
+    background:linear-gradient(180deg,#f6ddc0,#e2b083 60%,#c68f68);
+  }
+
+  /* 奶油：顶部圆面 + 一圈挂下来的裙边 */
+  .frosting{
+    position:relative;
+    z-index:2;
+    height:24px;
+    margin:0 -1px -12px;
+    border-radius:50% 50% 44% 44% / 100% 100% 46% 46%;
+    background:linear-gradient(180deg,#fffdf9,#ffeedd 68%,#f7ddc6);
+    box-shadow:0 5px 12px rgba(120,70,40,.18);
+  }
+  .frosting::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:-11px;
+    height:12px;
+    background:radial-gradient(circle at 50% 0,#fffdf9 0 9px,transparent 9.5px) repeat-x;
+    background-size:18px 12px;
+  }
+  /* 顶层撒的糖粒 */
+  .tier-top .frosting::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    background-repeat:no-repeat;
+    background-image:
+      radial-gradient(2px 2px at 22% 64%,#f3c98b 98%,transparent),
+      radial-gradient(2px 2px at 37% 40%,#e98a9e 98%,transparent),
+      radial-gradient(2px 2px at 52% 68%,#fff6e6 98%,transparent),
+      radial-gradient(2px 2px at 67% 40%,#f3c98b 98%,transparent),
+      radial-gradient(2px 2px at 80% 62%,#e98a9e 98%,transparent);
+  }
+  .plate{
+    position:relative;
+    width:116%;
+    height:13px;
+    margin:-2px -8% 0;
+    border-radius:50%;
+    background:linear-gradient(180deg,#fff6e8,#e2c4a2 70%,#c8a583);
+    box-shadow:0 14px 26px rgba(0,0,0,.5);
+  }
+  /* 吹灭后整体呼吸一下 */
+  .cake-zone.done .cake{animation:breathe 3.4s ease-in-out infinite;}
+  @keyframes breathe{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-4px)}
+  }
+
+  /* 风力条 */
+  .wind{
+    width:170px;
+    height:3px;
+    margin:26px auto 0;
+    border-radius:99px;
+    background:rgba(255,248,236,.14);
+    overflow:hidden;
+  }
+  .wind i{
+    display:block;
+    height:100%;
+    width:0%;
+    border-radius:99px;
+    background:linear-gradient(90deg,var(--gold),#ff9f6b);
+    transition:width .12s linear;
+  }
+  .btn{
+    appearance:none;
+    border:1px solid rgba(243,201,139,.45);
+    background:rgba(243,201,139,.08);
+    color:var(--gold-soft);
+    font:inherit;
+    font-size:13px;
+    letter-spacing:.14em;
+    padding:12px 22px;
+    border-radius:99px;
+    margin-top:22px;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .18s ease,background .25s ease,border-color .25s ease;
+  }
+  .btn:active{transform:scale(.96);background:rgba(243,201,139,.16);}
+  .btn[disabled]{opacity:.45;}
+  .toast{
+    min-height:18px;
+    margin:14px 0 0;
+    font-size:12px;
+    letter-spacing:.06em;
+    color:rgba(255,248,236,.55);
+    transition:opacity .3s ease;
+  }
+
+  /* ---------- 信 ---------- */
+  .letter{padding:74px 0 10px;}
+  .card{
+    position:relative;
+    background:
+      radial-gradient(120% 120% at 0% 0%,#fffdf7,#fdf2e2 70%,#f8e7d2);
+    color:var(--ink);
+    border-radius:18px;
+    padding:34px 26px 30px;
+    box-shadow:var(--shadow);
+  }
+  .card::before{
+    /* 烫金细边框 */
+    content:"";
+    position:absolute;inset:7px;
+    border:1px solid rgba(190,150,90,.35);
+    border-radius:12px;
+    pointer-events:none;
+  }
+  .card .card-eyebrow{
+    margin:0 0 16px;
+    font-size:10px;
+    letter-spacing:.34em;
+    color:#b08a58;
+    text-align:center;
+  }
+  .card h2{
+    margin:0 0 20px;
+    font-family:var(--serif);
+    font-size:21px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-align:center;
+    color:#3a2a22;
+  }
+  .letter-body{
+    margin:0;
+    font-size:15.5px;
+    line-height:2.05;
+    letter-spacing:.02em;
+    white-space:pre-wrap;
+    min-height:3em;
+    color:#3d2e28;
+    word-break:break-word;
+  }
+  .letter-body .caret{
+    display:inline-block;
+    width:1px;height:1.05em;
+    margin-left:1px;
+    vertical-align:-.16em;
+    background:#9c7a4e;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+  .sign{
+    margin:22px 0 0;
+    font-family:var(--serif);
+    font-size:14px;
+    letter-spacing:.1em;
+    text-align:right;
+    color:#a2764a;
+    min-height:1.2em;
+  }
+
+  /* ---------- 照片 ---------- */
+  .photos{padding:72px 0 8px;}
+  .polaroids{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px 14px;
+    margin-top:26px;
+  }
+  .polaroid{
+    margin:0;
+    background:#fffdf7;
+    padding:9px 9px 12px;
+    border-radius:4px;
+    box-shadow:0 16px 30px -14px rgba(0,0,0,.75);
+    transform:rotate(-2.2deg);
+  }
+  .polaroid:nth-child(2n){transform:rotate(2.6deg);}
+  .polaroid:nth-child(3n){transform:rotate(-1.2deg) translateY(6px);}
+  .polaroid .frame{
+    position:relative;
+    padding-bottom:133.33%;   /* 3:4，用 padding 撑高度，老浏览器也不会塌 */
+    border-radius:2px;
+    overflow:hidden;
+    background:linear-gradient(150deg,#e8dccd,#d6c4b0);
+  }
+  .polaroid img{
+    position:absolute;
+    inset:0;
+    width:100%;height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .polaroid .blank{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    color:rgba(90,70,55,.35);
+  }
+  .polaroid figcaption{
+    margin-top:9px;
+    font-size:11px;
+    letter-spacing:.04em;
+    color:#8a705a;
+    text-align:center;
+    font-family:var(--serif);
+  }
+
+  /* ---------- 抽祝福 ---------- */
+  .wishes{
+    padding:76px 0 20px;
+    text-align:center;
+  }
+  .wishes .out{
+    margin:22px auto 0;
+    max-width:320px;
+    min-height:3.4em;
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.9;
+    letter-spacing:.05em;
+    color:var(--gold-soft);
+    opacity:0;
+    transform:translateY(8px);
+    transition:opacity .5s ease,transform .5s ease;
+  }
+  .wishes .out.show{opacity:1;transform:none;}
+  .wishes .out.idle{
+    opacity:.42;
+    transform:none;
+    font-size:15px;
+    letter-spacing:.12em;
+  }
+  .wishes .out.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes pop{
+    0%{transform:scale(.94)}
+    60%{transform:scale(1.03)}
+    100%{transform:scale(1)}
+  }
+
+  footer{
+    padding:54px 0 10px;
+    text-align:center;
+    font-size:11px;
+    letter-spacing:.22em;
+    color:rgba(255,248,236,.3);
+  }
+
+  /* ---------- 音乐按钮 ---------- */
+  .music{
+    position:fixed;
+    right:calc(env(safe-area-inset-right) + 16px);
+    bottom:calc(env(safe-area-inset-bottom) + 18px);
+    width:46px;height:46px;
+    border-radius:50%;
+    border:1px solid rgba(243,201,139,.4);
+    background:rgba(22,15,30,.62);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    color:var(--gold-soft);
+    font-size:17px;
+    line-height:1;
+    z-index:50;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .2s ease;
+  }
+  .music:active{transform:scale(.92);}
+  .music.on{background:rgba(243,201,139,.2);}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="wrap">
+
+  <!-- ========== 1. 首屏 ========== -->
+  <section class="hero">
+    <p class="eyebrow">Happy Birthday</p>
+    <h1 id="heroName">名字</h1>
+    <p class="date" id="heroDate">2026 · 生日快乐</p>
+    <div class="rule"></div>
+    <div class="countdown" id="countdown">
+      <div class="unit"><span class="n" id="cdD">–</span><span class="l">天</span></div>
+      <div class="unit"><span class="n" id="cdH">–</span><span class="l">时</span></div>
+      <div class="unit"><span class="n" id="cdM">–</span><span class="l">分</span></div>
+      <div class="unit"><span class="n" id="cdS">–</span><span class="l">秒</span></div>
+    </div>
+    <p class="today-note" id="todayNote" hidden>就是今天 · 生日快乐</p>
+    <p class="scroll-hint">往下滑 ⌄</p>
+  </section>
+
+  <!-- ========== 2. 蛋糕 ========== -->
+  <section class="stage reveal">
+    <p class="kicker" id="cakeKicker">长按蛋糕，把蜡烛吹灭</p>
+
+    <div class="cake-zone" id="cakeZone" role="button" tabindex="0" aria-label="长按吹蜡烛">
+      <div class="cake">
+        <div class="tier tier-top">
+          <div class="candles" id="candles"></div>
+          <div class="frosting"></div>
+          <div class="body"></div>
+        </div>
+        <div class="tier tier-bottom">
+          <div class="frosting"></div>
+          <div class="body"></div>
+        </div>
+        <div class="plate"></div>
+      </div>
+    </div>
+
+    <div class="wind" aria-hidden="true"><i id="windFill"></i></div>
+    <button class="btn" id="micBtn">对着手机吹</button>
+    <p class="toast" id="toast">按住蛋糕不放，或者点右边开麦克风</p>
+  </section>
+
+  <!-- ========== 3. 信 ========== -->
+  <section class="letter reveal">
+    <div class="card">
+      <p class="card-eyebrow">A Letter For You</p>
+      <h2>写给你的</h2>
+      <p class="letter-body" id="letterBody"></p>
+      <p class="sign" id="letterSign"></p>
+    </div>
+  </section>
+
+  <!-- ========== 4. 照片 ========== -->
+  <section class="photos reveal">
+    <p class="kicker">几张我很喜欢的照片</p>
+    <div class="polaroids" id="polaroids"></div>
+  </section>
+
+  <!-- ========== 5. 抽祝福 ========== -->
+  <section class="wishes reveal">
+    <p class="kicker">没想好说什么？抽一句转给她</p>
+    <button class="btn" id="wishBtn">抽一句祝福</button>
+    <p class="out idle" id="wishOut">点一下，抽一句给你</p>
+  </section>
+
+  <footer id="footer">点击右上角的 ♪ 放生日歌</footer>
+</div>
+
+<button class="music" id="musicBtn" aria-label="播放生日歌">♪</button>
+
+<script>
+/* ================================================================
+   ★★★ 你只需要改下面这个 CONFIG ★★★
+   ================================================================ */
+const CONFIG = {
+  /* 1) 名字：想两个都能改。short 用在标题，full 用在信尾 */
+  name: "端卉哲",
+
+  /* 2) 生日：年-月-日（年份只用来算年龄样式，可不准）
+        用它来算「还有几天」，今天正好是这天就会显示「就是今天」 */
+  birthday: "2000-12-02",
+
+  /* 3) 蜡烛根数 */
+  candles: 6,
+
+  /* 4) 手写信：\n 换行。想分段就多打几个 \n */
+  letter:
+    "也不知道送你什么，给你做个这个看看你喜不喜欢吧\n" +
+    "这一年惹你生气不少次真的不好意思。\n" +
+    "新的一岁，希望你少熬一点夜，多笑几次，想做的事都别拖。\n" +
+    "剩下的我当面说。",
+
+  /* 5) 落款 */
+  sign: "—— 彬彬哥大人",
+
+  /* 6) 照片：src 填相对路径（如 photos/1.jpg），留空就是一个空白相框
+        caption 是照片下面的小字 */
+  photos: [
+    { src: "photos/1.jpg", caption: "第一次私生饭" },
+    { src: "photos/2.jpg", caption: "那天笑到肚子疼" },
+    { src: "photos/3.jpg", caption: "你的丑照，我留着" },
+    { src: "photos/4.jpg", caption: "下一次也要一起" }
+  ],
+
+  /* 7) 抽签池里的祝福，随便加 */
+  wishes: [
+    "愿你今年所有的努力，都能有一个像样的回音。",
+    "生日快乐。新的一岁，允许自己过得轻松一点。",
+    "祝你发财，祝你被爱，祝你想要的都刚刚好。",
+    "希望你以后提起这一年，是笑着说出来的。",
+    "愿你遇到的人都配得上你的好脾气。",
+    "生日快乐！今年的愿望，我帮你一起实现。"
+  ]
+};
+/* ================== 下面的代码不用动 ================== */
+
+(function () {
+  "use strict";
+
+  var $ = function (s) { return document.querySelector(s); };
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- 文案填充 ---------- */
+  $("#heroName").textContent = CONFIG.name;
+  $("#footer").textContent = "给 " + CONFIG.name + " · 生日快乐";
+
+  /* ---------- 日期与倒计时 ---------- */
+  var parts = String(CONFIG.birthday || "").split("-").map(Number);
+  var bYear = parts[0] || 2000;
+  var bMonth = (parts[1] || 1) - 1;
+  var bDay = parts[2] || 1;
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  (function setDateLine() {
+    /* 注意：Date 至少要传「年、月、日」三个参数，
+       只传两个会被当成「年、月」，日期就错位了 */
+    var d = new Date(bYear, bMonth, bDay);
+    var md = (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+    /* 正好是今天时，下面单独有一行「就是今天 · 生日快乐」，这里就不再重复 */
+    $("#heroDate").textContent = isToday() ? md : md + " · 生日快乐";
+  })();
+
+  /* 距离下一个「生日当天 0 点」的毫秒数 */
+  function nextBirthdayTarget() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var target = new Date(y, bMonth, bDay, 0, 0, 0, 0);
+    var todayStart = new Date(y, now.getMonth(), now.getDate());
+    if (target.getTime() <= todayStart.getTime()) {
+      target = new Date(y + 1, bMonth, bDay, 0, 0, 0, 0);
+    }
+    return target;
+  }
+
+  function isToday() {
+    var now = new Date();
+    return now.getMonth() === bMonth && now.getDate() === bDay;
+  }
+
+  function tickCountdown() {
+    if (isToday()) {
+      $("#countdown").hidden = true;
+      $("#todayNote").hidden = false;
+      return;
+    }
+    $("#countdown").hidden = false;
+    $("#todayNote").hidden = true;
+
+    var diff = Math.max(0, nextBirthdayTarget().getTime() - Date.now());
+    var s = Math.floor(diff / 1000);
+    $("#cdD").textContent = Math.floor(s / 86400);
+    $("#cdH").textContent = pad(Math.floor(s % 86400 / 3600));
+    $("#cdM").textContent = pad(Math.floor(s % 3600 / 60));
+    $("#cdS").textContent = pad(s % 60);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  /* ---------- 滚动进入 ----------
+     不用 IntersectionObserver：部分 WebView 不支持或不可靠，
+     直接用 getBoundingClientRect 判断，最笨但到处都能跑 */
+  var revealEls = [].slice.call(document.querySelectorAll(".reveal"));
+  var revealTicking = false;
+
+  function checkReveals() {
+    revealTicking = false;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+
+    for (var i = 0; i < revealEls.length; i++) {
+      var el = revealEls[i];
+      if (el.classList.contains("in")) continue;
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 0.94 && r.bottom > vh * 0.06) el.classList.add("in");
+    }
+
+    /* 信件进入视野就开始打字 */
+    if (!letterStarted && letterSection) {
+      var lr = letterSection.getBoundingClientRect();
+      if (lr.top < vh * 0.75 && lr.bottom > 0) startLetter();
+    }
+  }
+
+  function onScrollCheck() {
+    if (revealTicking) return;
+    revealTicking = true;
+    requestAnimationFrame(checkReveals);
+  }
+  window.addEventListener("scroll", onScrollCheck, { passive: true });
+  window.addEventListener("resize", onScrollCheck);
+
+  /* ---------- 音频（生日歌，现场合成，不加载任何文件） ---------- */
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  var ac = null;
+  var musicBusy = false;
+  var musicTimer = null;
+
+  function ensureAudio() {
+    if (!AudioCtx) return null;
+    if (!ac) {
+      try { ac = new AudioCtx(); } catch (e) { return null; }
+    }
+    if (ac.state === "suspended") { ac.resume().catch(function () {}); }
+    return ac;
+  }
+
+  /* Happy Birthday 主旋律：[音名, 拍数]，速度 0.55s/拍 */
+  var MELODY = [
+    ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2],
+    ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2],
+    ["G4", .75], ["G4", .25], ["G5", 1], ["E5", 1], ["C5", 1], ["B4", 1], ["A4", 2],
+    ["F5", .75], ["F5", .25], ["E5", 1], ["C5", 1], ["D5", 1], ["C5", 2.5]
+  ];
+  var SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+  function noteToFreq(n) {
+    var m = /^([A-G])(#|b)?(\d)$/.exec(n);
+    if (!m) return 440;
+    var semi = SEMI[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+    var octave = Number(m[3]);
+    var midi = (octave + 1) * 12 + semi;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function playTone(freq, startAt, dur, gainPeak) {
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    var tone = ac.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 2600;
+
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, startAt + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur * 0.92);
+
+    osc.connect(tone).connect(gain).connect(ac.destination);
+    osc.start(startAt);
+    osc.stop(startAt + dur + 0.05);
+  }
+
+  function playBirthdaySong() {
+    if (!ensureAudio()) {
+      flashToast("这个浏览器不支持播放音乐");
+      return;
+    }
+    if (musicBusy) return;
+    musicBusy = true;
+    $("#musicBtn").classList.add("on");
+
+    var beat = 0.55;
+    var t = ac.currentTime + 0.12;
+    var total = 0;
+    MELODY.forEach(function (item) {
+      var freq = noteToFreq(item[0]);
+      var dur = item[1] * beat;
+      playTone(freq, t, dur * 0.95, 0.13);
+      /* 加一层低八度，听起来厚一点 */
+      playTone(freq / 2, t, dur * 0.95, 0.05);
+      t += dur;
+      total += dur;
+    });
+
+    musicTimer = setTimeout(function () {
+      musicBusy = false;
+      $("#musicBtn").classList.remove("on");
+    }, total * 1000 + 300);
+  }
+
+  $("#musicBtn").addEventListener("click", function () {
+    if (musicBusy) {
+      clearTimeout(musicTimer);
+      musicBusy = false;
+      $("#musicBtn").classList.remove("on");
+      if (ac) { ac.close().catch(function () {}); ac = null; }
+      return;
+    }
+    playBirthdaySong();
+  });
+
+  /* ---------- 彩纸 ---------- */
+  var cvs = $("#confetti");
+  var ctx2d = cvs.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var particles = [];
+  var rafId = null;
+  var COLORS = ["#f3c98b", "#e98a9e", "#fff8ec", "#ffb27a", "#c9a6ff"];
+
+  function sizeCanvas() {
+    cvs.width = Math.floor(window.innerWidth * dpr);
+    cvs.height = Math.floor(window.innerHeight * dpr);
+    cvs.style.width = window.innerWidth + "px";
+    cvs.style.height = window.innerHeight + "px";
+  }
+  sizeCanvas();
+  window.addEventListener("resize", sizeCanvas);
+
+  function burst(count) {
+    if (reduceMotion) return;
+    var w = window.innerWidth, h = window.innerHeight;
+    for (var i = 0; i < count; i++) {
+      var fromLeft = Math.random() < 0.5;
+      particles.push({
+        x: fromLeft ? w * 0.12 : w * 0.88,
+        y: h * 0.42 + Math.random() * 60,
+        vx: (fromLeft ? 1 : -1) * (2.2 + Math.random() * 4.2),
+        vy: -(5 + Math.random() * 6.5),
+        size: 5 + Math.random() * 7,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.32,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        life: 1,
+        decay: 0.0055 + Math.random() * 0.004,
+        shape: Math.random() < 0.35 ? "circle" : "rect"
+      });
+    }
+    if (!rafId) rafId = requestAnimationFrame(stepConfetti);
+  }
+
+  function stepConfetti() {
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2d.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.vy += 0.19;          /* 重力 */
+      p.vx *= 0.988;         /* 空气阻力 */
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= p.decay;
+
+      if (p.life <= 0 || p.y > window.innerHeight + 60) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx2d.save();
+      ctx2d.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+      ctx2d.translate(p.x, p.y);
+      ctx2d.rotate(p.rot);
+      ctx2d.fillStyle = p.color;
+      if (p.shape === "circle") {
+        ctx2d.beginPath();
+        ctx2d.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+        ctx2d.fill();
+      } else {
+        ctx2d.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      }
+      ctx2d.restore();
+    }
+
+    if (particles.length) {
+      rafId = requestAnimationFrame(stepConfetti);
+    } else {
+      rafId = null;
+      ctx2d.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  /* ---------- 提示条 ---------- */
+  var toastTimer = null;
+  function flashToast(text) {
+    var el = $("#toast");
+    el.textContent = text;
+    el.style.opacity = "1";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.style.opacity = "0.72"; }, 2600);
+  }
+
+  /* ---------- 蜡烛 ---------- */
+  var candleCount = Math.min(Math.max(CONFIG.candles || 6, 1), 12);
+  var candleEls = [];
+  var outCount = 0;
+  var allOut = false;
+
+  (function buildCandles() {
+    var box = $("#candles");
+    for (var i = 0; i < candleCount; i++) {
+      var c = document.createElement("div");
+      c.className = "candle";
+      var f = document.createElement("div");
+      f.className = "flame";
+      c.appendChild(f);
+      box.appendChild(c);
+      candleEls.push(c);
+    }
+  })();
+
+  function blowOne() {
+    for (var i = 0; i < candleEls.length; i++) {
+      if (!candleEls[i].classList.contains("out")) {
+        candleEls[i].classList.add("out");
+        outCount++;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* 风力：0 → 1，按时间累积，松开后缓慢回落 */
+  var power = 0;
+  var windFill = $("#windFill");
+  var holding = false;
+  var holdStart = 0;
+
+  function renderPower() {
+    windFill.style.width = Math.round(power * 100) + "%";
+  }
+
+  function checkDone() {
+    if (allOut) return;
+    if (outCount >= candleEls.length) {
+      allOut = true;
+      clearInterval(holdTimer);
+      holding = false;
+      $("#cakeZone").classList.add("done");
+      $("#cakeKicker").textContent = "愿望已收到 ✨";
+      $("#micBtn").disabled = true;
+      $("#micBtn").style.display = "none";
+      flashToast("蜡烛全灭了，生日快乐！");
+      burst(90);
+      setTimeout(function () { burst(50); }, 420);
+      windFill.style.width = "0%";
+      stopMic();
+    }
+  }
+
+  /* 长按吹：每按住 120ms 加一点风，够一根就灭一根 */
+  var holdTimer = null;
+  function startHold(e) {
+    if (allOut) return;
+    if (e && e.cancelable) e.preventDefault();
+    holding = true;
+    holdStart = Date.now();
+    power = Math.max(power, 0.08);
+    renderPower();
+
+    clearInterval(holdTimer);
+    holdTimer = setInterval(function () {
+      if (allOut) { clearInterval(holdTimer); return; }
+      power = Math.min(1, power + 0.055);
+      renderPower();
+      /* 按得越久，风越大，蜡烛依次灭掉 */
+      var shouldBeOut = Math.floor(power * candleEls.length * 1.05);
+      while (outCount < shouldBeOut && blowOne()) { /* 灭一根 */ }
+      if (outCount > 0 && !allOut) $("#cakeKicker").textContent = "继续按住，别松手";
+      checkDone();
+    }, 90);
+  }
+
+  function endHold() {
+    if (!holding) return;
+    holding = false;
+    clearInterval(holdTimer);
+
+    /* 松手时，如果按得够久，一次性再推进一点，手感更爽 */
+    if (!allOut && Date.now() - holdStart > 260) {
+      var extra = Math.min(1, power + 0.12);
+      while (outCount < Math.floor(extra * candleEls.length * 1.05) && blowOne()) { /* noop */ }
+      checkDone();
+    }
+
+    var decay = setInterval(function () {
+      if (holding) { clearInterval(decay); return; }
+      power = Math.max(0, power - 0.045);
+      renderPower();
+      if (power <= 0) clearInterval(decay);
+    }, 60);
+  }
+
+  var zone = $("#cakeZone");
+  zone.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    startHold(e);
+  });
+  zone.addEventListener("pointerup", endHold);
+  zone.addEventListener("pointercancel", endHold);
+  zone.addEventListener("pointerleave", endHold);
+  zone.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  /* 键盘可用 */
+  zone.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); startHold(e); }
+  });
+  zone.addEventListener("keyup", function (e) {
+    if (e.key === " " || e.key === "Enter") endHold();
+  });
+
+  /* ---------- 麦克风吹气（可选，失败就退回长按） ---------- */
+  var micStream = null, micCtx = null, micRaf = null, micAnalyser = null;
+
+  function stopMic() {
+    if (micRaf) { cancelAnimationFrame(micRaf); micRaf = null; }
+    if (micStream) {
+      micStream.getTracks().forEach(function (t) { t.stop(); });
+      micStream = null;
+    }
+    if (micCtx) { micCtx.close().catch(function () {}); micCtx = null; }
+    micAnalyser = null;
+    $("#micBtn").textContent = "对着手机吹";
+  }
+
+  $("#micBtn").addEventListener("click", function () {
+    if (allOut) return;
+
+    if (micStream) {                 /* 再点一次 = 关闭 */
+      stopMic();
+      flashToast("麦克风已关闭");
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      flashToast("这里用不了麦克风，长按蛋糕吹吧");
+      return;
+    }
+
+    $("#micBtn").textContent = "正在打开麦克风…";
+
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    }).then(function (stream) {
+      micStream = stream;
+      micCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var src = micCtx.createMediaStreamSource(stream);
+      micAnalyser = micCtx.createAnalyser();
+      micAnalyser.fftSize = 1024;
+      micAnalyser.smoothingTimeConstant = 0.55;
+      src.connect(micAnalyser);
+
+      var buf = new Uint8Array(micAnalyser.fftSize);
+      $("#micBtn").textContent = "快吹！再点可关闭";
+      flashToast("对着手机底部吹气，蜡烛会一根根灭");
+
+      function loop() {
+        if (!micAnalyser) return;
+        micAnalyser.getByteTimeDomainData(buf);
+        var sum = 0;
+        for (var i = 0; i < buf.length; i++) {
+          var v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        var rms = Math.sqrt(sum / buf.length);
+        /* rms 约 0.02 起有反应，0.16 已是很用力 */
+        var lvl = Math.max(0, Math.min(1, (rms - 0.015) * 7));
+        if (lvl > 0.05) {
+          power = Math.min(1, power + lvl * 0.045);
+          renderPower();
+          var should = Math.floor(power * candleEls.length * 1.05);
+          while (outCount < should && blowOne()) { /* noop */ }
+          checkDone();
+        } else {
+          power = Math.max(0, power - 0.01);
+          renderPower();
+        }
+        micRaf = requestAnimationFrame(loop);
+      }
+      loop();
+    }).catch(function () {
+      $("#micBtn").textContent = "对着手机吹";
+      flashToast("麦克风没打开（需要 https 或本地授权），长按蛋糕也能吹");
+    });
+  });
+
+  /* ---------- 打字机信件 ---------- */
+  var letterSection = document.querySelector(".letter");
+  var letterStarted = false;
+
+  function startLetter() {
+    if (letterStarted) return;
+    letterStarted = true;
+
+    var target = CONFIG.letter || "";
+    var el = $("#letterBody");
+    var signEl = $("#letterSign");
+    $("#letterSign").textContent = CONFIG.sign || "";
+
+    if (reduceMotion) {
+      el.textContent = target;
+      return;
+    }
+
+    /* 先量出整段文字的高度并锁住，避免逐字打字时卡片一行行变高、页面往下跳 */
+    el.textContent = target;
+    var lockedHeight = el.offsetHeight;
+    el.style.minHeight = lockedHeight + "px";
+    el.textContent = "";
+
+    var caret = document.createElement("span");
+    caret.className = "caret";
+    el.appendChild(caret);
+
+    var i = 0;
+    var speed = 34;
+
+    function type() {
+      if (i >= target.length) {
+        setTimeout(function () {
+          if (caret.parentNode) caret.parentNode.removeChild(caret);
+          el.style.minHeight = "";
+          signEl.style.opacity = "1";
+        }, 600);
+        return;
+      }
+      var ch = target.charAt(i++);
+      caret.insertAdjacentText("beforebegin", ch);
+      /* 标点停一下，读起来更像在写 */
+      var wait = speed;
+      if ("，。！？…".indexOf(ch) >= 0) wait = 240;
+      else if (ch === "\n") wait = 180;
+      setTimeout(type, wait);
+    }
+    setTimeout(type, 420);
+  }
+
+  /* ---------- 照片 ---------- */
+  (function buildPhotos() {
+    var box = $("#polaroids");
+    (CONFIG.photos || []).forEach(function (p) {
+      var fig = document.createElement("figure");
+      fig.className = "polaroid";
+
+      var frame = document.createElement("div");
+      frame.className = "frame";
+
+      if (p.src) {
+        var img = document.createElement("img");
+        img.src = p.src;
+        img.alt = p.caption || "";
+        img.loading = "lazy";
+        img.addEventListener("error", function () {
+          frame.innerHTML = '<span class="blank">?</span>';
+        });
+        frame.appendChild(img);
+      } else {
+        var blank = document.createElement("span");
+        blank.className = "blank";
+        blank.textContent = "＋";
+        frame.appendChild(blank);
+      }
+
+      var cap = document.createElement("figcaption");
+      cap.textContent = p.caption || "";
+
+      fig.appendChild(frame);
+      fig.appendChild(cap);
+      box.appendChild(fig);
+    });
+  })();
+
+  /* ---------- 抽祝福 ---------- */
+  var wishBtn = $("#wishBtn");
+  var wishOut = $("#wishOut");
+  var lastWish = -1;
+
+  wishBtn.addEventListener("click", function () {
+    var pool = CONFIG.wishes || [];
+    if (!pool.length) return;
+
+    var idx = lastWish;
+    if (pool.length > 1) {
+      while (idx === lastWish) { idx = (Math.random() * pool.length) | 0; }
+    } else {
+      idx = 0;
+    }
+    lastWish = idx;
+
+    wishOut.classList.remove("idle");
+    wishOut.classList.remove("show");
+    /* 强制重排，让动画能重播 */
+    void wishOut.offsetWidth;
+    wishOut.textContent = pool[idx];
+    wishOut.classList.add("show");
+    wishOut.classList.remove("pop");
+    void wishOut.offsetWidth;
+    wishOut.classList.add("pop");
+    burst(14);
+  });
+
+  /* ---------- 首次触摸时预热音频（iOS 需要用户手势） ---------- */
+  document.addEventListener("pointerdown", function warm() {
+    ensureAudio();
+    document.removeEventListener("pointerdown", warm);
+  }, { once: true });
+
+  /* 先算一次首屏里已经露出来的区块（照片加载完再算一次，防止高度变化） */
+  checkReveals();
+  window.addEventListener("load", onScrollCheck);
+
+  /* 如果打开页面时正好是生日，放一小把彩纸 */
+  if (isToday() && !reduceMotion) {
+    setTimeout(function () { burst(60); }, 700);
+  }
+})();
+</script>
+</body>
+</html>
